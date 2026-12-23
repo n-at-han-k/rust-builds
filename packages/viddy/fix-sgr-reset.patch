@@ -1,0 +1,39 @@
+diff --git a/src/termtext.rs b/src/termtext.rs
+--- a/src/termtext.rs
++++ b/src/termtext.rs
+@@ -182,10 +182,9 @@ impl Perform for Converter {
+ 
+         let is_sgr = byte == b'm' && intermediates.is_empty();
+         let style = if is_sgr {
+-            if params.is_empty() {
++            if params.is_empty() || matches!(params.iter().next(), Some([0])) {
+                 self.reset_style();
+-                return;
+             }
+ 
+             Some(ansi_term_style_from_sgr_parameters(&mut params.iter()))
+         } else {
+@@ -209,7 +208,6 @@ impl Perform for Converter {
+         }
+ 
+         match params.iter().next() {
+-            Some([0]) => self.reset_style(),
+             Some([21]) => {
+                 self.style = self
+                     .style
+@@ -412,6 +410,15 @@ mod test {
+         assert_eq!(text[3].to_string(), "l");
+     }
+ 
++    #[test]
++    fn test_convert_reset_before_color() {
++        let mut converter = Converter::new(Style::new());
++        assert_eq!(
++            converter.convert(b"\x1b[1m\x1b[0;38:5:245mgrey\x1b[0m"),
++            converter.convert(b"\x1b[1m\x1b[0m\x1b[38:5:245mgrey\x1b[0m"),
++        );
++    }
++
+     #[test]
+     fn test_convert() {
+         // "\e[31mr\e[32mg\e[0m"
