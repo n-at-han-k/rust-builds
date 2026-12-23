@@ -14,6 +14,7 @@
 pkgsStatic.rustPlatform.buildRustPackage (finalAttrs: {
   pname = "ast-grep";
   version = "0.51.3";
+  passthru.binaryRelease = "";
 
   src = fetchFromGitHub {
     owner = "ast-grep";
